@@ -23,10 +23,12 @@ in
 
     home.activation.installKrewPlugins = lib.mkIf (cfg.plugins != [ ]) (
       lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-        export PATH="${pkgs.krew}/bin:''${KREW_ROOT:-$HOME/.krew}/bin:$PATH"
+        # activation の PATH には kubectl / git が無いため、krew を直接呼び git を補う
+        export PATH="${pkgs.krew}/bin:${pkgs.git}/bin:''${KREW_ROOT:-$HOME/.krew}/bin:$PATH"
+        installed="$(krew list 2>/dev/null || true)"
         for plugin in ${lib.concatStringsSep " " cfg.plugins}; do
-          if ! kubectl krew list 2>/dev/null | grep -q "^$plugin$"; then
-            $DRY_RUN_CMD kubectl krew install "$plugin" 2>/dev/null || true
+          if ! printf '%s\n' "$installed" | grep -qx "$plugin"; then
+            $DRY_RUN_CMD krew install "$plugin" || echo "krew: failed to install $plugin" >&2
           fi
         done
       ''
