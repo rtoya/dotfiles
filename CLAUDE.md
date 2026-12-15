@@ -4,7 +4,7 @@
 
 ## プロジェクト概要
 
-Nix Flakes + Home Managerを使用したmacOS（Apple Silicon/aarch64-darwin）向けdotfiles管理システム。
+Nix Flakes + nix-darwin + Home Managerを使用したmacOS（Apple Silicon/aarch64-darwin）向けdotfiles管理システム。
 
 ## ディレクトリ構造
 
@@ -12,10 +12,9 @@ Nix Flakes + Home Managerを使用したmacOS（Apple Silicon/aarch64-darwin）�
 dotfiles/
 ├── flake.nix              # Nix Flakeエントリーポイント（依存関係・プロファイル定義）
 ├── flake.lock             # 依存関係ロックファイル
+├── darwin.nix             # nix-darwin設定（Homebrew cask等のシステム設定）
 └── home/
     ├── home.nix           # メイン設定（パッケージ、プログラム設定）
-    ├── hosts/
-    │   └── mbp.nix        # MacBook Pro固有設定
     └── modules/
         ├── krew/
         │   └── default.nix       # krewモジュール（kubectlプラグイン管理）
@@ -38,7 +37,7 @@ dotfiles/
 
 ```bash
 # 設定を適用
-nix run github:nix-community/home-manager -- switch --flake .#mbp
+sudo darwin-rebuild switch --flake .#mbp
 
 # flake.lockを更新
 nix flake update
@@ -47,7 +46,7 @@ nix flake update
 ## 開発ワークフロー
 
 1. 設定ファイル（`.nix`または`home/modules/`内のファイル）を編集
-2. `nix run github:nix-community/home-manager -- switch --flake .#mbp`で適用
+2. `sudo darwin-rebuild switch --flake .#mbp`で適用
 3. 変更をコミット
 
 ## 管理対象ツール
